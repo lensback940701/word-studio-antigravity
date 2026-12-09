@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,6 +62,29 @@ class RoutingTests(unittest.TestCase):
                 with self.assertRaises(PermissionError):
                     asyncio.run(server.apply_word_edit('new', str(path), 'Safety'))
                 offline.assert_not_called()
+
+    def test_unregistered_word_still_allows_offline_preview_and_comments(self):
+        class MissingWordClass(Exception):
+            hresult = server.word_com.CO_E_CLASSSTRING
+
+        def no_word(_):
+            raise MissingWordClass('Invalid class string')
+
+        path = self.directory / 'paper.docx'
+        document_fixture(path)
+        fake_win32com = SimpleNamespace(client=SimpleNamespace(GetActiveObject=no_word))
+        fake_pythoncom = SimpleNamespace(CoInitialize=lambda: None, CoUninitialize=lambda: None)
+        with patch.object(server.word_com, 'HAS_COM', True), \
+                patch.object(server.word_com, 'win32com', fake_win32com), \
+                patch.object(server.word_com, 'pythoncom', fake_pythoncom), \
+                patch.object(server.word_com, 'pywintypes', SimpleNamespace(com_error=MissingWordClass)):
+            state = server._build_ui_state(str(path))
+            self.assertTrue(state['ok'], state)
+            self.assertEqual(state['mode'], 'offline_docx')
+            self.assertFalse(state['word_running'])
+            result = wire(asyncio.run(server.app_add_comment('clarify', 1, str(path), 'Safety')))
+            self.assertFalse(result['isError'], result)
+            self.assertEqual(result['structuredContent']['state']['doc']['comments'][0]['text'], 'clarify')
 
     def test_ui_reports_word_inspection_error(self):
         with patch.object(server.word_com, 'is_open_in_word', side_effect=RuntimeError('Word busy')):

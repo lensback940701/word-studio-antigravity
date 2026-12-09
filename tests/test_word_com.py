@@ -158,6 +158,21 @@ class ComConnectionTests(unittest.TestCase):
         with patch.object(word_com, 'win32com', fake), patch.object(word_com, 'pywintypes', NS(com_error=self.FakeComError)):
             self.assertIsNone(word_com._get_running_word())
 
+    def test_missing_word_com_registration_returns_none(self):
+        for hresult in (word_com.CO_E_CLASSSTRING, word_com.REGDB_E_CLASSNOTREG):
+            with self.subTest(hresult=hresult):
+                error = self.FakeComError(hresult)
+                fake = NS(client=NS(GetActiveObject=lambda _: (_ for _ in ()).throw(error)))
+                with patch.object(word_com, 'win32com', fake), patch.object(word_com, 'pywintypes', NS(com_error=self.FakeComError)):
+                    self.assertIsNone(word_com._get_running_word())
+
+    def test_busy_word_is_not_treated_as_word_closed(self):
+        error = self.FakeComError(-2147418111)  # RPC_E_CALL_REJECTED
+        fake = NS(client=NS(GetActiveObject=lambda _: (_ for _ in ()).throw(error)))
+        with patch.object(word_com, 'win32com', fake), patch.object(word_com, 'pywintypes', NS(com_error=self.FakeComError)):
+            with self.assertRaisesRegex(RuntimeError, 'safely inspect'):
+                word_com._get_running_word()
+
     def test_access_denied_is_not_treated_as_word_closed(self):
         error = self.FakeComError(-2147024891)
         fake = NS(client=NS(GetActiveObject=lambda _: (_ for _ in ()).throw(error)))

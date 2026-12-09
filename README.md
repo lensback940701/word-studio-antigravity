@@ -1,31 +1,75 @@
 # Word Studio for Antigravity
 
-在 Antigravity 对话或侧栏中预览 Word 文本、划词添加批注，并让 AI 按批注以修订模式修改文档。
+**Word 窗口保持打开，AI 按你的批注直接修订原文。**
 
-**Windows + Microsoft Word：** 可直接操作已经打开的文档，无需为了修改而关闭 Word。
+把 Word 的正文、批注和修订接入 Antigravity App：你可以在对话或右侧面板里读文档、划词提意见，也可以继续在 Microsoft Word 中工作，让 AI 直接修改当前打开的文档。
 
-**Windows / macOS / Linux：** 支持本地 `.docx` 的离线预览、原生批注与文字修订。
+**预览与批注：Windows / macOS / Linux** · **Word 实时联动：Windows 桌面版 Microsoft Word**
 
-当前版本：**1.0.1** · [安装说明](安装说明.md) · [检查报告](docs/REVIEW.md) · [更新记录](CHANGELOG.md) · [MIT 许可证](LICENSE)
+[快速安装](#安装) · [两项核心功能](#两项核心功能) · [工作流程](#工作流程) · [检查报告](docs/REVIEW.md) · 当前版本 **1.0.1**
 
-这是独立开发的社区项目，与 Google、Microsoft 无隶属关系。本轮检查覆盖自动化回归测试和 Linux 安装流程；桌面 Microsoft Word 与 Antigravity 的实际联动仍需在相应环境核验，详见兼容性说明。
+![Word Studio 概念主视觉：Antigravity 对话与保持打开的 Word 文档协同工作](docs/assets/word-studio-hero.png)
 
-## 能做什么
+*概念主视觉，由 AI 生成，用于说明产品理念；不是软件实机截图。实际界面与能力以当前代码和下文说明为准。*
 
-| 功能 | Word 实时模式 | 离线 `.docx` 模式 |
+## 为什么需要 Word Studio
+
+**Antigravity 的 Word 交互预览缺口，会把阅读、反馈和 AI 修改拆成几件事。** 官方更新记录已经支持模型读取 Word 附件，同时记录了 Word artifact 通过下载提示打开的处理方式。对写论文、审稿或修改长文档的人而言，仍然需要一个可以直接看正文、选中文字、留下原生批注，再把修改送回文档的工作界面。[官方说明](#官方参考与宿主差异)
+
+为了处理文档而切换到 IDE，也会中断以对话为中心的流程：当前官方文档明确，Antigravity IDE 和 CLI 只运行 MCP 的文字工具，不呈现 App 中的交互式 MCP Apps 界面。Word Studio 把预览、批注和 AI 修订放回 **Antigravity App 的同一段对话**，并连接你正在使用的 Word 文档。[宿主能力说明](https://antigravity.google/docs/mcp-apps/)
+
+## 两项核心功能
+
+### 1. Word 不用关：直接修订当前打开的文档
+
+**保持 Microsoft Word 窗口和文档打开，边看、边批注、边让 AI 修改。**
+
+在 Windows 上，Word Studio 连接当前活动的 Word 文档，也可定位你指定的已打开文档。每次刷新或调用工具时，它会读取 Word 会话中的最新正文与批注；你刚加的意见无需先保存、关闭文档，再交给 AI 处理。
+
+AI 可以按批注定位原文、开启修订模式、修改文字并回复批注。修改直接出现在打开的 Word 文档中，你继续使用熟悉的 Word 审阅界面检查、接受或拒绝修订，最后决定何时保存。
+
+```text
+读取当前打开的 Word 文档中的未解决批注，按批注逐条修改。
+全程使用修订模式，不要关闭 Word；修改后回复批注并刷新预览。
+```
+
+### 2. 留在 Antigravity：预览 Word、划词加批注
+
+**在当前对话中查看文档，或把 Word Studio 固定在右侧面板。**
+
+预览中可以阅读段落、查看批注和文字修订，选中一段文字添加原生 Word 批注，再将单条意见或全部未解决批注交给当前对话中的 AI 处理。修改后刷新预览，即可继续审阅下一处。
+
+这一功能在 Windows、macOS 和 Linux 上均可使用。目标是未被 Word 占用的本地 `.docx` 时，插件可离线读取正文，把批注和修订写回该文件，之后用 Word 打开审阅。已打开的 Word 无法连接时，会提示错误，不转为离线覆盖。
+
+```text
+在对话里预览 D:\论文\初稿.docx
+```
+
+```text
+在右侧面板打开 Word Studio
+```
+
+## 工作流程
+
+![Word Studio 工作流程：选择文档、添加批注、AI 修订和人工审阅，并区分 Word 实时模式与离线模式](docs/assets/workflow.svg)
+
+*流程图按插件的两种文档模式绘制。实时模式始终保留 Word 窗口；离线模式把修改写回本地文件。*
+
+两项功能共用同一套文档工具，插件按目标文件的状态选择操作方式：
+
+|  | Word 实时模式 | 本地 DOCX 离线模式 |
 | --- | --- | --- |
-| 对话内或侧栏预览段落、批注与修订 | 支持 | 支持 |
-| 选中文字添加原生 Word 批注 | 支持 | 支持 |
-| 按批注修改并保留修订痕迹 | 支持 | 支持安全的普通文本范围 |
-| 回复、解决批注 | 通过 Word COM | 使用 OOXML 批注扩展 |
-| 保持桌面 Word 打开 | 支持 Windows 桌面版 Word | 写入前要求文件未被 Word 占用 |
-| 定位 Word 光标、保存当前 Word 文档 | 支持 | 不适用 |
+| 使用条件 | Windows 上目标文档已在桌面 Word 打开 | 目标是未被 Word 占用的本地 `.docx` |
+| 文档状态 | 直接读取打开的 Word 会话，包括尚未保存的修改 | 读取磁盘上的文件 |
+| 阅读与批注 | 在 Word 或 Antigravity App 中操作 | 在 Antigravity App 中操作 |
+| AI 修改 | 直接修改打开的文档，默认保留修订 | 对安全的普通文本范围写入原生修订 |
+| 保存方式 | 在 Word 或 Word Studio 面板中点击保存，或明确要求 AI 保存 | 修改成功即写回指定文件 |
 
-预览展示文档结构与文本，**不是 Word 的完整分页排版视图**；图片、公式、页眉页脚及复杂表格不会按原版式呈现。
+**典型用法：** 打开文档 → 添加批注 → 刷新并交给 AI → 审阅修订 → 继续修改或保存。实时模式下，无需在这些步骤之间关闭 Word。首次使用可先用文档副本熟悉流程。
 
 ## 安装
 
-需要 [Python 3.10+](https://www.python.org/downloads/) 和支持 MCP Apps 的 Antigravity 本地客户端。使用预编译界面，无需安装 Node.js。首次安装需要联网下载 Python 依赖。
+需要 [Python 3.10+](https://www.python.org/downloads/) 与 **Antigravity App v2.34.0+**（支持 MCP Apps）。Windows 实时模式另需桌面版 Microsoft Word。预览界面已预编译，普通使用无需 Node.js；首次安装需要联网下载 Python 依赖。
 
 1. 下载本仓库 ZIP（页面 **Code → Download ZIP**）并**完整解压**。
 2. 进入包含 `install.ps1`、`install.sh`、`scripts/`、`plugin/` 的目录。
@@ -60,30 +104,11 @@ chmod +x install.sh
 
 本仓库采用安装包目录结构，插件本体位于 `plugin/`。请先运行安装脚本；仅把仓库 URL 添加为插件，不能代替本机依赖与路径配置步骤。
 
-## 使用
+## 适用范围与验证
 
-在 Antigravity 对话中输入：
+Word Studio 的预览面向正文阅读、批注和文字修订；它不复刻 Word 的完整分页、图片、公式、页眉页脚或复杂表格版式。需要核对排版时，可在保持打开的 Microsoft Word 中审阅。
 
-```text
-在对话里预览当前打开的 Word 文档
-```
-
-或：
-
-```text
-在右侧面板打开 Word Studio，预览 D:\论文\初稿.docx
-```
-
-典型流程：
-
-1. 打开文档，阅读正文并添加批注。
-2. 点击刷新，让插件读取最新内容。
-3. 点击单条批注的处理按钮，或处理全部未解决批注。
-4. 审阅 AI 修改的文字和修订痕迹；按需接受或拒绝。
-
-实时模式默认把修改留在打开的 Word 文档中，保存由用户控制。离线模式直接写入指定 `.docx`，并默认记录文字修订。首次使用建议先用文档副本验证工作流。
-
-## 文档保护与适用范围
+### 文档保护
 
 - 修改前核对文件身份；COM 检测失败时不自动转为离线覆盖。
 - 相同文字出现多次时拒绝猜测位置。可提供段落编号、精确目标文字或实际批注 ID。
@@ -93,7 +118,9 @@ chmod +x install.sh
 
 这些检查不能保证处理任意复杂 Word 文档。涉及文献管理器、复杂版式或多程序同时编辑时，应审阅实际结果并保留原件。
 
-### 兼容性
+### 已验证内容
+
+自动化检查覆盖后端回归、真实 MCP 协议通信、前端 DOM 与 Linux 安装流程；桌面 Word 与 Antigravity App 的完整交互仍需在实际环境验证。详细结果见[检查报告](docs/REVIEW.md)，跨系统任务状态见 [GitHub Actions](https://github.com/lensback940701/word-studio-antigravity/actions)。
 
 | 环境 | 本轮验证范围 |
 | --- | --- |
@@ -127,8 +154,15 @@ npm --prefix plugin/ui run build
 
 ## 许可证
 
-原创代码使用 [MIT License](LICENSE)。预编译界面包含第三方代码，其许可证保留在 [第三方声明](THIRD_PARTY_NOTICES.md) 和 [前端完整声明](plugin/ui/THIRD_PARTY_NOTICES.md) 中。
+这是独立开发的社区项目，与 Google、Microsoft 无隶属关系。原创代码使用 [MIT License](LICENSE)。预编译界面包含第三方代码，其许可证保留在 [第三方声明](THIRD_PARTY_NOTICES.md) 和 [前端完整声明](plugin/ui/THIRD_PARTY_NOTICES.md) 中。
+
+## 官方参考与宿主差异
+
+以下说明依据 2026-12-09 查阅的官方资料。它们描述宿主提供的能力，不代表 Word Studio 已完成所有环境的实机测试。
+
+1. [Antigravity 更新记录](https://antigravity.google/docs/changelog/)：v2.16.0（2026-09-22）加入 Office 附件与模型原生读取；v2.21.1（2026-10-07）将 Word 等 artifact 的打开行为改为下载提示。这支持区分模型读取附件与用户交互预览，不能据此否定前者。
+2. [MCP Apps 官方说明](https://antigravity.google/docs/mcp-apps/)：交互式 MCP Apps 界面在 Antigravity App v2.34.0+ 渲染；IDE、CLI 等客户端可调用同一 MCP 服务的文字工具，但不挂载交互界面。全局页没有关联对话，批注提交应在对话内卡片或当前对话侧栏中进行。
 
 ## English overview
 
-Word Studio is a local MCP server and MCP App for Google Antigravity. It provides structured Word previews, native comments, and tracked text edits. On Windows it can work with an already-open desktop Microsoft Word document through COM; other platforms use conservative offline OOXML editing. Install Python 3.10+, extract the entire repository, then run `install.ps1` on Windows or `./install.sh` on macOS/Linux. Node.js is needed only for frontend development. See the [review report](docs/REVIEW.md) for tested behavior and limitations. This is an independent community project.
+**Keep Microsoft Word open while AI revises the active document with tracked changes.** Word Studio also brings structured Word previews, text selection and native comments into Antigravity App conversations and side panels. On Windows it works directly with an already-open desktop Word document through COM; when a local DOCX is not open in Word, it uses conservative offline OOXML editing on Windows, macOS and Linux. The interactive UI requires Antigravity App v2.34.0+; IDE and CLI clients expose plain-text MCP tools. Install Python 3.10+, extract the full repository, then run `install.ps1` or `./install.sh`. See the [review report](docs/REVIEW.md) for verification boundaries.

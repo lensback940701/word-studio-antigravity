@@ -32,6 +32,8 @@ WD_REVISION_INSERT = 1
 WD_REVISION_DELETE = 2
 WD_MAIN_TEXT_STORY = 1
 MK_E_UNAVAILABLE = -2147221021
+CO_E_CLASSSTRING = -2147221005
+REGDB_E_CLASSNOTREG = -2147221164
 _COM_LOCK = threading.RLock()
 
 
@@ -58,9 +60,13 @@ def _get_running_word() -> Any | None:
     try:
         return win32com.client.GetActiveObject("Word.Application")
     except pywintypes.com_error as exc:
-        # Access denied / server busy is not evidence that the file is closed.
-        # Propagate those errors so callers cannot fall back to offline writes.
-        if getattr(exc, "hresult", None) == MK_E_UNAVAILABLE:
+        # The fixed Word.Application ProgID cannot resolve on Windows systems
+        # without Word registered, even when pywin32 itself is installed. Those
+        # absent-component errors, and an empty running-object table, permit
+        # offline mode. Access denied / server busy must still fail closed.
+        if getattr(exc, "hresult", None) in {
+            MK_E_UNAVAILABLE, CO_E_CLASSSTRING, REGDB_E_CLASSNOTREG,
+        }:
             return None
         raise RuntimeError(f"Cannot safely inspect Microsoft Word: {exc}") from exc
 

@@ -1,0 +1,15 @@
+flowchart TD
+    A["Antigravity App 2.34.0+ 对话 / 右侧面板"] --> B["选择要处理的 Word 文档"]
+    B --> C{"已在 Windows Word 中打开，且可通过 COM 访问？"}
+    C -->|是| L1
+    C -->|否则：本地 DOCX 可用且未被占用| O1
+    C -->|Word 已打开但 COM 无法访问| E["停止并提示，不转为离线覆盖"]
+    subgraph LIVE["实时模式：Word 窗口保持打开"]
+        L1["添加批注，点击刷新"] --> L2["AI 直接在同一份打开文档中以修订模式修改"]
+        L2 --> L3["人工接受或拒绝修订，按需保存"]
+        L3 -->|继续批注，点击刷新| L1
+    end
+    subgraph OFFLINE["离线模式：Windows / macOS / Linux"]
+        O1["读取本地 DOCX，添加原生批注"] --> O2["AI 将原生修订写入指定 DOCX"]
+        O2 --> O3["稍后用 Word 打开，人工审阅并保存"]
+    end
