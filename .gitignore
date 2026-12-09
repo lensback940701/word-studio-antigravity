@@ -1,0 +1,25 @@
+# Local runtimes, dependencies and generated caches
+.venv/
+.venv-*/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+Thumbs.db
+
+# Machine-specific configuration and document history
+plugin/mcp_config.json
+plugin/data/
+data/
+.env
+.env.*
+*.log
+*.backup-*/
+
+# Never commit private working documents or temporary packages
+*.docx
+*.docm
+*.pdf
+*.zip
+*.tmp

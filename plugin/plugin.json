@@ -1,0 +1,28 @@
+{
+  "name": "word-studio",
+  "displayName": "Word Studio",
+  "version": "1.0.1",
+  "description": "Hybrid Microsoft Word live COM sync and offline .docx preview/commenting plugin with Track Changes editing inside Antigravity.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 Word Studio 面板，检测当前活动 Word 文档的批注",
+    "读取当前 Word 窗口中的所有未解决批注，并在修订模式下逐条修改",
+    "在右侧预览面板中打开本地 .docx 文件"
+  ],
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "author": {
+    "name": "Lensback's Lab",
+    "url": "https://github.com/lensback940701"
+  },
+  "repository": "https://github.com/lensback940701/word-studio",
+  "homepage": "https://github.com/lensback940701/word-studio",
+  "license": "MIT",
+  "keywords": [
+    "word",
+    "docx",
+    "mcp",
+    "comments",
+    "track-changes",
+    "antigravity"
+  ]
+}
