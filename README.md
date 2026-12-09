@@ -120,14 +120,13 @@ Word Studio 的预览面向正文阅读、批注和文字修订；它不复刻 W
 
 ### 已验证内容
 
-自动化检查覆盖后端回归、真实 MCP 协议通信、前端 DOM 与 Linux 安装流程；桌面 Word 与 Antigravity App 的完整交互仍需在实际环境验证。详细结果见[检查报告](docs/REVIEW.md)，跨系统任务状态见 [GitHub Actions](https://github.com/lensback940701/word-studio-antigravity/actions)。
+Windows、macOS 和 Linux 的自动化检查与安装、卸载流程已经通过，覆盖后端回归、真实 MCP 协议通信和前端 DOM。桌面 Word 与 Antigravity App 的完整交互仍需在实际环境验证。详细结果见[检查报告](docs/REVIEW.md)，跨系统任务状态见 [GitHub Actions](https://github.com/lensback940701/word-studio-antigravity/actions)。
 
 | 环境 | 本轮验证范围 |
 | --- | --- |
-| Linux、Python 3.12、MCP Python SDK 2.3.0 | 后端回归、真实 stdio 协议、离线文档往返及完整安装 |
+| Windows / macOS / Ubuntu，Python 3.10 与 3.12 | 后端回归、真实 stdio 协议和离线文档往返；三种系统的 3.12 任务另通过实际安装与卸载 |
 | 前端预编译 HTML | DOM 回归、依赖审计、可重复构建 |
-| Windows 安装、Word COM | 代码审查和模拟 COM 测试；未在桌面 Word 中实测 |
-| macOS 安装 | 代码审查；未在 macOS 真机实测 |
+| 桌面 Word COM | 代码审查和模拟 COM 测试；未在实际 Microsoft Word 中完成联动验证 |
 | Antigravity 对话、侧栏和全局页 | 已按官方 MCP Apps 接口检查；未在实际宿主中完成端到端测试 |
 
 实时模式需要 Windows 桌面版 Microsoft Word；不支持通过 COM 联动 WPS、网页版 Word 或 macOS Word。COM 连接的是系统注册的 Word 实例，不保证发现所有独立启动的 Word 进程。云端文档应使用插件实际返回的完整路径或名称，不能用同名本地文件代替。

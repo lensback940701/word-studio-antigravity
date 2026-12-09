@@ -58,7 +58,7 @@ Word Studio 补齐 Word 的交互预览、批注和修订工作流，让原文�
 
 预览呈现正文结构、批注和文字修订，不复刻完整的 Word 分页、图像、公式或复杂表格版式。实时模式限 Windows 桌面版 Word；离线模式拒绝有歧义、受保护或不能安全处理的编辑范围。实时保存由用户控制，离线修改直接写回指定 `.docx`。
 
-自动化后端、界面和协议测试已经完成；桌面 Word 与实际 Antigravity 宿主的完整联动未在审查环境中运行。详见[检查报告](https://github.com/lensback940701/word-studio-antigravity/blob/main/docs/REVIEW.md)和 [GitHub Actions](https://github.com/lensback940701/word-studio-antigravity/actions)。开发命令见[仓库开发说明](https://github.com/lensback940701/word-studio-antigravity#开发与测试)。
+Windows、macOS、Linux 的后端与协议测试、安装和卸载流程，以及前端自动化检查均已通过；桌面 Word 与实际 Antigravity 宿主的完整联动未在审查环境中运行。详见[检查报告](https://github.com/lensback940701/word-studio-antigravity/blob/main/docs/REVIEW.md)和 [GitHub Actions](https://github.com/lensback940701/word-studio-antigravity/actions)。开发命令见[仓库开发说明](https://github.com/lensback940701/word-studio-antigravity#开发与测试)。
 
 ## 隐私与许可证
 
